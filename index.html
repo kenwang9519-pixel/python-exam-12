@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 一二級 · 學習平台</title>
+<style>
+  :root {
+    --bg: #ffffff; --card: #f6f8fa; --sidebar: #f6f8fa;
+    --accent: #0969da; --blue: #0969da; --green: #1a7f37;
+    --text: #24292f; --muted: #656d76; --code-bg: #f6f8fa;
+    --border: #d0d7de; --red: #cf222e; --purple: #8250df;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Microsoft YaHei','PingFang TC',sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* ── Top Nav ── */
+  .topnav {
+    display: flex; align-items: center; gap: 4px;
+    padding: 8px 20px; background: #f6f8fa;
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .topnav .logo { font-size: 1.1em; font-weight: bold; margin-right: 20px; white-space: nowrap; }
+  .topnav .navtab {
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    border: none; background: transparent; color: var(--muted);
+    font-size: 0.95em; transition: all 0.15s; white-space: nowrap;
+  }
+  .topnav .navtab:hover { background: #eaeef2; color: var(--text); }
+  .topnav .navtab.active { background: var(--accent); color: #fff; font-weight: bold; }
+  .topnav .progress-inline { margin-left: auto; font-size: 0.85em; color: var(--muted); }
+
+  /* ── Body ── */
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 250px; min-width: 250px; background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 12px 0; flex-shrink: 0;
+    transition: width 0.2s;
+  }
+  .sidebar .section-title {
+    padding: 8px 16px; font-size: 0.75em; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;
+  }
+  .sidebar a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 16px; color: var(--text); text-decoration: none;
+    font-size: 0.85em; border-left: 3px solid transparent;
+  }
+  .sidebar a:hover { background: #0969da11; }
+  .sidebar a.active { border-left-color: var(--accent); background: #0969da15; color: #0969da; font-weight: bold; }
+  .sidebar a.done { color: var(--green); }
+
+  /* ── Main area ── */
+  .main-area { flex: 1; overflow-y: auto; }
+
+  /* ────── TEACHING MODE ────── */
+  .teach-view { display: none; padding: 24px 36px; }
+  .teach-view.show { display: block; }
+  .teach-view h2 {
+    font-size: 1.4em; margin: 32px 0 10px;
+    padding-bottom: 6px; border-bottom: 2px solid var(--border);
+  }
+  .teach-view h3 { font-size: 1.1em; margin: 22px 0 6px; color: var(--blue); }
+  .teach-view p { line-height: 1.8; margin: 6px 0; }
+  .teach-view ul, .teach-view ol { margin: 6px 0 6px 22px; line-height: 1.8; }
+  .teach-view code {
+    background: #f6f8fa; padding: 1px 5px; border-radius: 3px;
+    font-family: Consolas,monospace; font-size: 0.9em; color: var(--red);
+  }
+  .teach-view pre {
+    background: #f6f8fa; padding: 14px 18px; border-radius: 8px;
+    overflow-x: auto; margin: 10px 0; border: 1px solid var(--border);
+    font-size: 0.86em; line-height: 1.6;
+  }
+  .teach-view pre code { background: none; padding: 0; color: var(--text); }
+  .teach-view table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.88em; }
+  .teach-view th, .teach-view td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+  .teach-view th { background: #f6f8fa; font-weight: bold; }
+  .teach-view tr:nth-child(even) { background: #f6f8fa55; }
+
+  .note { background: #ddf4ff; border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+  .warn { background: #fff8c5; border-left: 4px solid #bf8700; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+  .tip { background: #dafbe1; border-left: 4px solid var(--green); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+
+  .tabs { display: flex; gap: 3px; margin: 10px 0; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 14px; background: #f6f8fa; border: 1px solid var(--border);
+    border-radius: 6px 6px 0 0; cursor: pointer; font-size: 0.85em;
+    color: var(--muted); border-bottom: none;
+  }
+  .tab.active { background: #fff; color: var(--text); font-weight: bold; border-bottom: 2px solid var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .step-viz {
+    background: #f6f8fa; border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 18px; margin: 10px 0;
+    font-family: Consolas,monospace; font-size: 0.84em;
+    line-height: 1.7; white-space: pre; overflow-x: auto;
+  }
+
+  /* Check Quiz */
+  .check-quiz {
+    background: #f6f8fa; border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; margin: 18px 0;
+  }
+  .check-quiz h4 { margin-bottom: 10px; color: #9a6700; }
+  .check-quiz .cq-options { display: flex; flex-direction: column; gap: 6px; }
+  .check-quiz .cq-opt {
+    padding: 9px 12px; background: #fff; border-radius: 6px;
+    cursor: pointer; border: 2px solid var(--border); transition: all 0.15s;
+  }
+  .check-quiz .cq-opt:hover { border-color: #0969da88; }
+  .check-quiz .cq-opt.chosen { border-color: var(--blue); background: #ddf4ff; }
+  .check-quiz .cq-opt.right { border-color: var(--green) !important; background: #dafbe1; color: #1a7f37; }
+  .check-quiz .cq-opt.wrong { border-color: var(--red) !important; background: #ffebe9; color: #cf222e; }
+  .check-quiz .cq-btn {
+    margin-top: 10px; padding: 7px 18px; background: var(--accent);
+    color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;
+  }
+  .check-quiz .cq-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .check-quiz .cq-feedback { margin-top: 10px; padding: 8px 12px; border-radius: 6px; display: none; font-weight: bold; }
+  .check-quiz .cq-feedback.show { display: block; }
+
+  /* ────── QUIZ MODE ────── */
+  .quiz-view { display: none; padding: 20px 24px; flex-direction: column; align-items: center; }
+  .quiz-view.show { display: flex; }
+  .quiz-header { text-align: center; padding: 10px 0 16px; width: 100%; max-width: 700px; }
+  .quiz-header h2 { font-size: 1.4em; margin-bottom: 4px; }
+  .quiz-mode-tabs { display: flex; gap: 6px; margin-bottom: 16px; background: #f6f8fa; border-radius: 10px; padding: 5px; flex-wrap: wrap; justify-content: center; }
+  .quiz-mode-tab {
+    padding: 8px 18px; border-radius: 7px; cursor: pointer; border: none;
+    background: transparent; color: var(--muted); font-size: 0.9em; transition: all 0.15s;
+  }
+  .quiz-mode-tab.active { background: var(--accent); color: #fff; font-weight: bold; }
+  .quiz-mode-tab:hover:not(.active) { background: #eaeef2; }
+  .quiz-stats {
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .quiz-stat {
+    background: #f6f8fa; padding: 10px 16px; border-radius: 8px;
+    text-align: center; min-width: 70px; border: 1px solid var(--border);
+  }
+  .quiz-stat .num { font-size: 1.4em; font-weight: bold; }
+  .quiz-stat .label { font-size: 0.75em; color: var(--muted); }
+  .quiz-stat.correct .num { color: var(--green); }
+  .quiz-stat.wrong .num { color: var(--red); }
+  .quiz-stat.pending .num { color: #bf8700; }
+  .quiz-progress {
+    width: 100%; max-width: 700px; height: 5px;
+    background: #eaeef2; border-radius: 3px; margin-bottom: 18px; overflow: hidden;
+  }
+  .quiz-progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s; }
+  .quiz-card {
+    background: #f6f8fa; border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; max-width: 700px; width: 100%;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+  }
+  .q-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.85em; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+  .q-badge { padding: 3px 10px; border-radius: 12px; font-size: 0.78em; color: #fff; }
+  .q-badge.single { background: #0969da; }
+  .q-badge.multi { background: #8250df; }
+  .q-badge.judge { background: #1a7f37; }
+  .q-badge.code { background: #cf222e; }
+  .q-title { font-size: 1.05em; line-height: 1.7; margin-bottom: 16px; }
+  .q-title pre { background: #fff; border: 1px solid var(--border); padding: 10px 14px; border-radius: 6px; margin: 8px 0; font-size: 0.88em; overflow-x: auto; }
+  .q-title code { color: var(--red); }
+  .q-options { display: flex; flex-direction: column; gap: 8px; }
+  .q-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; background: #fff; border: 2px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: all 0.15s;
+  }
+  .q-opt:hover { border-color: #0969da88; background: #f3f7fb; }
+  .q-opt.chosen { border-color: #0969da; background: #ddf4ff; }
+  .q-opt.correct-a { border-color: var(--green) !important; background: #dafbe1 !important; }
+  .q-opt.wrong-a { border-color: var(--red) !important; background: #ffebe9 !important; }
+  .q-opt.locked { pointer-events: none; opacity: 0.88; }
+  .q-opt-letter {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #eaeef2; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 0.9em; flex-shrink: 0;
+  }
+  .chosen .q-opt-letter { background: #0969da; color: #fff; }
+  .correct-a .q-opt-letter { background: var(--green); color: #fff; }
+  .wrong-a .q-opt-letter { background: var(--red); color: #fff; }
+  .q-btn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .q-btn {
+    padding: 10px 22px; border: none; border-radius: 7px;
+    font-size: 0.9em; cursor: pointer; font-weight: bold; transition: all 0.15s;
+  }
+  .q-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .q-btn-primary { background: var(--accent); color: #fff; }
+  .q-btn-primary:hover:not(:disabled) { background: #0860ca; }
+  .q-btn-outline { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+  .q-btn-outline:hover:not(:disabled) { background: #0969da12; }
+  .q-btn-ghost { background: transparent; color: var(--muted); }
+  .q-btn-ghost:hover { color: var(--text); background: #eaeef2; }
+  .q-explanation { margin-top: 16px; padding: 12px 14px; border-radius: 8px; display: none; font-weight: bold; }
+  .q-explanation.show { display: block; animation: fadeIn 0.25s; }
+  .q-explanation.good { background: #dafbe1; color: #1a7f37; border: 1px solid #1a7f3744; }
+  .q-explanation.bad { background: #ffebe9; color: #cf222e; border: 1px solid #cf222e44; }
+  .result-screen { text-align: center; padding: 30px 20px; max-width: 700px; width: 100%; }
+  .result-screen .big-score { font-size: 4.5em; font-weight: bold; margin: 16px 0; }
+  .result-screen .grade { font-size: 1.3em; margin-bottom: 16px; }
+  .review-list { text-align: left; margin-top: 24px; }
+  .review-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; margin: 4px 0; background: #f6f8fa;
+    border-radius: 6px; cursor: pointer; font-size: 0.9em;
+  }
+  .review-item:hover { background: #eaeef2; }
+  .review-item .icon { font-size: 1.2em; }
+  .jump-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ TOP NAV ═══════════ -->
+<div class="topnav">
+  <span class="logo">🐍 Python 一二級</span>
+  <button class="navtab active" onclick="switchView('teach')">📖 互動教學</button>
+  <button class="navtab" onclick="switchView('quiz')">🎯 模擬考試</button>
+  <span class="progress-inline" id="topProgress">已學 0/8 章</span>
+</div>
+
+<!-- ═══════════ APP BODY ═══════════ -->
+<div class="app-body">
+
+  <!-- ── SIDEBAR ── -->
+  <nav class="sidebar" id="sidebar">
+    <div class="section-title">📗 一級內容</div>
+    <a href="#ch11" onclick="markVisited('ch11')">1.1 編程環境與輸入輸出</a>
+    <a href="#ch12" onclick="markVisited('ch12')">1.2 數據類型與運算符</a>
+    <a href="#ch13" onclick="markVisited('ch13')">1.3 順序結構與程序基礎</a>
+    <a href="#ch14" onclick="markVisited('ch14')">1.4 Turtle 海龜繪圖</a>
+    <div class="section-title">📘 二級內容</div>
+    <a href="#ch21" onclick="markVisited('ch21')">2.1 列表 list</a>
+    <a href="#ch22" onclick="markVisited('ch22')">2.2 元組 tuple 與字典 dict</a>
+    <a href="#ch23" onclick="markVisited('ch23')">2.3 字符串操作</a>
+    <a href="#ch24" onclick="markVisited('ch24')">2.4 流程控制</a>
+  </nav>
+
+  <!-- ── MAIN AREA ── -->
+  <div class="main-area" id="mainArea">
+
+    <!-- ═══════════ TEACHING VIEW ═══════════ -->
+    <div class="teach-view show" id="teachView">
+
+<h1 style="font-size:1.8em;margin-bottom:4px;">🐍 Python 一二級 · 互動教學</h1>
+<p style="color:var(--muted);margin-bottom:20px;">覆蓋中國電子學會 / CCF GESP 等級考試全部知識點。每個知識點都有即時測驗，確認你真的學會了。</p>
+
+<!-- ═══════════════════════════════════════ -->
+<!--  1.1 編程環境與輸入輸出                     -->
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ch11">1.1 編程環境與輸入輸出</h2>
+
+<h3>認識 Python 開發環境</h3>
+<p><b>Python</b> 是目前最流行的編程語言之一。寫 Python 程式需要一個<b>開發環境</b>：</p>
+<ul>
+  <li><b>IDLE</b>：Python 自帶的編輯器，最簡單，初學首選</li>
+  <li><b>VS Code</b>：微軟出品，功能強大（進階使用）</li>
+  <li><b>Jupyter Notebook</b>：適合數據分析（了解即可）</li>
+</ul>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchT(this,'t11a')">交互模式</div>
+  <div class="tab" onclick="switchT(this,'t11b')">腳本模式</div>
+  <div class="tab" onclick="switchT(this,'t11c')">IDLE 快捷鍵</div>
+</div>
+<div class="tab-content active" id="t11a">
+  <p>打開 IDLE 後，看到 <code>>>></code> 提示符，這就是<b>交互模式</b>（又稱 Shell 模式）。輸一行，執行一行，適合快速測試。</p>
+  <pre><code>>>> 3 + 5
+8
+>>> print("Hello")
+Hello</code></pre>
+</div>
+<div class="tab-content" id="t11b">
+  <p>點擊 <b>File → New File</b> 新建文件，寫完整程式，保存為 <code>.py</code> 檔案後按 <b>F5</b> 執行。這叫<b>腳本模式</b>。</p>
+</div>
+<div class="tab-content" id="t11c">
+  <table>
+    <tr><th>操作</th><th>快捷鍵</th></tr>
+    <tr><td>運行程序</td><td><b>F5</b></td></tr>
+    <tr><td>新建文件</td><td>Ctrl + N</td></tr>
+    <tr><td>保存文件</td><td>Ctrl + S</td></tr>
+    <tr><td>撤銷</td><td>Ctrl + Z</td></tr>
+    <tr><td>複製</td><td>Ctrl + C</td></tr>
+    <tr><td>粘貼</td><td>Ctrl + V</td></tr>
+  </table>
+</div>
+
+<div class="warn"><b>⚠️ Python 2 vs Python 3：</b>Python 2 和 Python 3 <b>不兼容</b>！目前所有考試都使用 <b>Python 3.x</b> 版本。<code>print "hello"</code> 是 Python 2 寫法，Python 3 必須寫 <code>print("hello")</code>。</div>
+
+<h3>print() — 輸出函數</h3>
+<p><code>print()</code> 把內容顯示在屏幕上，是 Python 最常用的函數。</p>
+<pre><code>print("Hello World!")          # 輸出字符串
+print(42)                       # 輸出數字
+print("答案:", 42)              # 輸出多個內容，自帶空格
+print("Hello", end="!")         # end 參數：輸出後加什麼（預設是換行 \n）
+print("第一行\n第二行")          # \n 換行符號</code></pre>
+
+<h3>input() — 輸入函數 ⭐重點</h3>
+<p><code>input()</code> 接收用戶從鍵盤輸入的內容。<b>關鍵：input() 的返回值永遠是字符串 (str)！</b></p>
+<pre><code>name = input("請輸入你的名字: ")
+print("你好", name)
+
+# ⚠️ 陷阱！做數字計算必須類型轉換
+age = int(input("請輸入年齡: "))    # 用 int() 轉成整數
+price = float(input("請輸入價格: ")) # 用 float() 轉成浮點數</code></pre>
+
+<div class="warn"><b>⚠️ 必考陷阱！</b><code>a = input("輸入數字: ")</code>，如果用戶輸入 <code>5</code>，那麼 <code>a</code> 是 <b>字符串 "5"</b>，不是數字 5！<code>a + a</code> 會得到 <b>"55"</b>（字符串拼接），而不是 10。</div>
+
+<h3>變量與命名規則 ⭐考點</h3>
+<pre><code># 變量 = 給數據貼標籤，方便重複使用
+score = 95
+name = "小明"
+pi = 3.14</code></pre>
+<table>
+  <tr><th>規則</th><th>正確 ✅</th><th>錯誤 ❌</th></tr>
+  <tr><td>字母、數字或下劃線</td><td><code>my_score</code></td><td><code>my-score</code>（含連字符）</td></tr>
+  <tr><td>不能以數字開頭</td><td><code>score2</code></td><td><code>2score</code></td></tr>
+  <tr><td>不能使用保留字</td><td><code>my_if</code></td><td><code>if</code>（保留字）</td></tr>
+  <tr><td>區分大小寫</td><td><code>Score ≠ score</code></td><td>—</td></tr>
+  <tr><td>不能含空格</td><td><code>my_score</code></td><td><code>my score</code></td></tr>
+</table>
+
+<h3>代碼格式：縮進與注釋</h3>
+<pre><code># 這是單行註釋（用 # 開頭）
+
+"""
+這是多行註釋
+用三個引號包起來
+"""
+
+if True:
+    print("這裡縮進了 4 個空格")  # Python 用縮進區分代碼塊
+    print("縮進必須一致！")</code></pre>
+<div class="note"><b>💡 記住：</b>Python 用<b>縮進（4個空格）</b>表示代碼塊。縮進不一致會報錯！</div>
+
+<div class="check-quiz" id="cq11">
+  <h4>🧪 即時測驗</h4>
+  <p><code>input()</code> 函數的返回值類型是？</p>
+  <div class="cq-options">
+    <div class="cq-opt" onclick="pickCQ('cq11',0)">A. 整數 (int)</div>
+    <div class="cq-opt" onclick="pickCQ('cq11',1)">B. 字符串 (str)</div>
+    <div class="cq-opt" onclick="pickCQ('cq11',2)">C. 浮點數 (float)</div>
+    <div class="cq-opt" onclick="pickCQ('cq11',3)">D. 布爾值 (bool)</div>
+  </div>
+  <button class="cq-btn" onclick="submitCQ('cq11',1,'input() 的返回值永遠是字符串 (str)，做計算需要用 int() 或 float() 轉換')">提交答案</button>
+  <div class="cq-feedback" id="cq11-fb"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!--  1.2 數據類型與運算符                     -->
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ch12">1.2 數據類型與運算符</h2>
+
+<h3>四大基本數據類型</h3>
+<table>
+  <tr><th>類型</th><th>關鍵字</th><th>範例</th><th>說明</th></tr>
+  <tr><td>整數</td><td><code>int</code></td><td><code>42, -7, 0</code></td><td>沒有小數點的數字</td></tr>
+  <tr><td>浮點數</td><td><code>float</code></td><td><code>3.14, -0.5, 1.0</code></td><td>帶小數點的數字</td></tr>
+  <tr><td>字符串</td><td><code>str</code></td><td><code>"hello", '你好'</code></td><td>用引號包起來的文字</td></tr>
+  <tr><td>布爾值</td><td><code>bool</code></td><td><code>True, False</code></td><td>只有兩個值，表示真/假</td></tr>
+</table>
+
+<div class="warn"><b>⚠️ 注意大小寫：</b>布爾值是 <code>True</code> 和 <code>False</code>（首字母<b>大寫</b>），不是 true/false！</div>
+
+<h3>類型轉換（必考！）</h3>
+<pre><code>int("42")       # "42" → 42    字符串轉整數
+int(3.14)       # 3.14 → 3     浮點轉整數（截斷，不四捨五入）
+float("3.14")   # "3.14" → 3.14 字符串轉浮點
+float(5)        # 5 → 5.0       整數轉浮點
+str(100)        # 100 → "100"   數字轉字符串
+type(42)        # &lt;class 'int'&gt; 查看類型</code></pre>
+
+<h3>算術運算符</h3>
+<table>
+  <tr><th>運算符</th><th>含義</th><th>示例</th><th>結果</th></tr>
+  <tr><td><code>+</code></td><td>加法</td><td><code>5 + 3</code></td><td><code>8</code></td></tr>
+  <tr><td><code>-</code></td><td>減法</td><td><code>10 - 4</code></td><td><code>6</code></td></tr>
+  <tr><td><code>*</code></td><td>乘法</td><td><code>3 * 7</code></td><td><code>21</code></td></tr>
+  <tr><td><code>/</code></td><td>除法（得浮點）</td><td><code>7 / 2</code></td><td><code>3.5</code></td></tr>
+  <tr><td><code>//</code></td><td>整除（取整數部分）</td><td><code>7 // 2</code></td><td><code>3</code></td></tr>
+  <tr><td><code>%</code></td><td>取餘數（模）</td><td><code>7 % 2</code></td><td><code>1</code></td></tr>
+  <tr><td><code>**</code></td><td>冪運算（次方）</td><td><code>2 ** 4</code></td><td><code>16</code></td></tr>
+</table>
+
+<div class="note"><b>💡 記住：</b><code>/</code> 結果一定是浮點數；<code>//</code> 是「向下取整」整除；<code>%</code> 取餘數非常常考（判斷奇偶：<code>n % 2 == 0</code> 表示偶數）。</div>
+
+<h3>比較運算符（返回 True / False）</h3>
+<pre><code>5 > 3      # True      大於
+3 &lt; 5      # True      小於
+5 == 5     # True      等於（注意：== 不是 = ！）
+5 != 3     # True      不等於
+5 &gt;= 5     # True      大於等於
+3 &lt;= 1     # False     小於等於</code></pre>
+
+<div class="warn"><b>⚠️ 必考陷阱！</b><code>=</code> 是<b>賦值</b>（把右邊的值給左邊），<code>==</code> 是<b>比較</b>（判斷兩邊是否相等）。兩者完全不同！</div>
+
+<h3>邏輯運算符</h3>
+<table>
+  <tr><th>運算符</th><th>含義</th><th>規則</th></tr>
+  <tr><td><code>and</code></td><td>且（與）</td><td>兩邊都為 True 才 True</td></tr>
+  <tr><td><code>or</code></td><td>或</td><td>至少一邊為 True 就 True</td></tr>
+  <tr><td><code>not</code></td><td>非（取反）</td><td>True 變 False，False 變 True</td></tr>
+</table>
+<pre><code>True and True    # True
+True and False   # False
+True or False    # True
+not True         # False
+not (5 > 3)      # False （5>3 是 True，not 取反變 False）</code></pre>
+
+<h3>運算符優先級（從高到低）</h3>
+<div class="step-viz"><b>( )</b> 括號
+  ↓
+<b>**</b> 冪運算
+  ↓
+<b>*  /  //  %</b> 乘除整除取餘
+  ↓
+<b>+  -</b> 加減
+  ↓
+<b>&gt;  &lt;  ==  !=  &gt;=  &lt;=</b> 比較運算符
+  ↓
+<b>not</b> 邏輯非
+  ↓
+<b>and</b> 邏輯且
+  ↓
+<b>or</b> 邏輯或</div>
+<div class="tip"><b>💡 口訣：</b>有括號先算括號，再算次方，再乘除，再加減，再比較，最後 not → and → or。</div>
+
+<div class="check-quiz" id="cq12">
+  <h4>🧪 即時測驗</h4>
+  <p><code>print(10 - 3 * 2)</code> 的輸出是？</p>
+  <div class="cq-options">
+    <div class="cq-opt" onclick="pickCQ('cq12',0)">A. 14</div>
+    <div class="cq-opt" onclick="pickCQ('cq12',1)">B. 4</div>
+    <div class="cq-opt" onclick="pickCQ('cq12',2)">C. 17</div>
+    <div class="cq-opt" onclick="pickCQ('cq12',3)">D. -4</div>
+  </div>
+  <button class="cq-btn" onclick="submitCQ('cq12',1,'乘號 * 優先於減號 -，所以 3*2=6，10-6=4')">提交答案</button>
+  <div class="cq-feedback" id="cq12-fb"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!--  1.3 順序結構與程序基礎                   -->
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ch13">1.3 順序結構與程序基礎</h2>
+
+<h3>IPO 程序設計模型</h3>
+<div class="step-viz">輸入 (Input)  →  處理 (Process)  →  輸出 (Output)
+
+例：接收兩個數字 → 相加 → 顯示結果
+     input()         +        print()</div>
+
+<h3>順序結構 — 最簡單的程序結構</h3>
+<p>代碼<b>從上到下依次執行</b>，每行只執行一次。</p>
+<pre><code># 經典例題：計算長方形周長（2024年3月真題）
+length = float(input("請輸入長: "))
+width = float(input("請輸入寬: "))
+perimeter = 2 * (length + width)
+print("周長為:", perimeter)</code></pre>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchT(this,'t13a')">求面積</div>
+  <div class="tab" onclick="switchT(this,'t13b')">溫度轉換</div>
+  <div class="tab" onclick="switchT(this,'t13c')">求平均值</div>
+</div>
+<div class="tab-content active" id="t13a">
+<pre><code># 計算圓的面積
+import math
+r = float(input("輸入半徑: "))
+area = math.pi * r * r
+print(f"圓的面積為: {area:.2f}")</code></pre>
+</div>
+<div class="tab-content" id="t13b">
+<pre><code># 攝氏轉華氏（2024年12月真題）
+celsius = float(input("輸入攝氏溫度: "))
+fahrenheit = celsius * 9/5 + 32
+print(f"華氏溫度: {fahrenheit}")</code></pre>
+</div>
+<div class="tab-content" id="t13c">
+<pre><code># 計算平均值
+score1 = float(input("輸入成績1: "))
+score2 = float(input("輸入成績2: "))
+score3 = float(input("輸入成績3: "))
+avg = (score1 + score2 + score3) / 3
+print("平均成績:", avg)</code></pre>
+</div>
+
+<h3>程序的三大結構</h3>
+<table>
+  <tr><th>結構</th><th>說明</th><th>一級要求</th></tr>
+  <tr><td><b>順序結構</b></td><td>從上到下依次執行</td><td>✅ 一級核心，必須掌握</td></tr>
+  <tr><td><b>選擇結構</b></td><td>if-else 根據條件分支</td><td>了解概念（二級深入）</td></tr>
+  <tr><td><b>循環結構</b></td><td>for/while 重複執行</td><td>了解概念（二級深入）</td></tr>
+</table>
+
+<h3>常用內置函數（一級要求掌握 10 個）</h3>
+<pre><code>print()       # 輸出到屏幕
+input()       # 從鍵盤讀取（返回字符串）
+int()         # 轉為整數
+float()       # 轉為浮點數
+str()         # 轉為字符串
+len()         # 獲取長度（字符串、列表等）
+type()        # 查看類型
+round()       # 四捨五入
+bool()        # 轉為布爾值
+eval()        # 把字符串當作 Python 表達式執行（⚠️ 了解即可）</code></pre>
+
+<div class="check-quiz" id="cq13">
+  <h4>🧪 即時測驗</h4>
+  <p>以下代碼輸出什麼？</p>
+  <pre><code>a = input("輸入: ")
+b = input("輸入: ")
+print(a + b)</code></pre>
+  <p>（使用者依序輸入 5 和 2）</p>
+  <div class="cq-options">
+    <div class="cq-opt" onclick="pickCQ('cq13',0)">A. 7</div>
+    <div class="cq-opt" onclick="pickCQ('cq13',1)">B. 52</div>
+    <div class="cq-opt" onclick="pickCQ('cq13',2)">C. 10</div>
+    <div class="cq-opt" onclick="pickCQ('cq13',3)">D. 報錯</div>
+  </div>
+  <button class="cq-btn" onclick="submitCQ('cq13',1,'input() 返回字符串，a="5", b="2"，a+b 是字符串拼接得 "52"')">提交答案</button>
+  <div class="cq-feedback" id="cq13-fb"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!--  1.4 Turtle 海龜繪圖                     -->
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ch14">1.4 Turtle 海龜繪圖 ⭐一級重點</h2>
+<p>Turtle（海龜繪圖）是一級考試的<b>核心考點</b>，編程題第二題幾乎必考！佔 15~25 分。</p>
+
+<h3>導入 Turtle 庫</h3>
+<pre><code>import turtle                 # 導入 turtle 模塊（標準寫法）</code></pre>
+
+<h3>運動命令</h3>
+<table>
+  <tr><th>命令</th><th>縮寫</th><th>說明</th></tr>
+  <tr><td><code>turtle.forward(d)</code></td><td><code>turtle.fd(d)</code></td><td>前進 d 像素</td></tr>
+  <tr><td><code>turtle.backward(d)</code></td><td><code>turtle.bk(d)</code></td><td>後退 d 像素</td></tr>
+  <tr><td><code>turtle.right(a)</code></td><td><code>turtle.rt(a)</code></td><td>顺时针轉 a 度</td></tr>
+  <tr><td><code>turtle.left(a)</code></td><td><code>turtle.lt(a)</code></td><td>逆時針轉 a 度</td></tr>
+  <tr><td><code>turtle.goto(x, y)</code></td><td>—</td><td>移動到坐標 (x, y)</td></tr>
+  <tr><td><code>turtle.circle(r)</code></td><td>—</td><td>以 r 為半徑畫圓</td></tr>
+  <tr><td><code>turtle.circle(r, angle, steps)</code></td><td>—</td><td>畫角度為 angle 的弧 / steps 邊正多邊形</td></tr>
+  <tr><td><code>turtle.dot(size)</code></td><td>—</td><td>畫直徑為 size 的圓點</td></tr>
+</table>
+
+<div class="tip"><b>💡 circle() 技巧：</b><code>turtle.circle(50)</code> 畫半徑 50 的圓。畫直徑 100 的圓要用 <code>circle(50)</code>（半徑 = 直徑/2）。<code>turtle.circle(100, 360, 6)</code> 畫內接於半徑 100 圓的正六邊形。</div>
+
+<h3>畫筆控制命令</h3>
+<table>
+  <tr><th>命令</th><th>縮寫</th><th>說明</th></tr>
+  <tr><td><code>turtle.penup()</code></td><td><code>turtle.pu()</code></td><td>抬筆（移動不畫線）</td></tr>
+  <tr><td><code>turtle.pendown()</code></td><td><code>turtle.pd()</code></td><td>落筆（移動開始畫線）</td></tr>
+  <tr><td><code>turtle.pensize(w)</code></td><td>—</td><td>設置畫筆寬度</td></tr>
+  <tr><td><code>turtle.pencolor(c)</code></td><td>—</td><td>設置畫筆顏色</td></tr>
+  <tr><td><code>turtle.fillcolor(c)</code></td><td>—</td><td>設置填充顏色</td></tr>
+  <tr><td><code>turtle.color(pc, fc)</code></td><td>—</td><td>同時設畫筆色和填充色</td></tr>
+  <tr><td><code>turtle.speed(n)</code></td><td>—</td><td>設置速度（0=最快/無動畫, 1=最慢）</td></tr>
+  <tr><td><code>turtle.begin_fill()</code></td><td>—</td><td>開始填充</td></tr>
+  <tr><td><code>turtle.end_fill()</code></td><td>—</td><td>結束填充（必須成對使用！）</td></tr>
+  <tr><td><code>turtle.hideturtle()</code></td><td>—</td><td>隱藏海龜箭頭</td></tr>
+  <tr><td><code>turtle.home()</code></td><td>—</td><td>回到原點 (0,0) 並重置方向</td></tr>
+</table>
+
+<div class="warn"><b>⚠️ 常考區分：</b><code>turtle.hideturtle()</code> 只是<b>隱藏箭頭</b>，不會回到原點！<code>turtle.home()</code> 才會回到原點。<code>begin_fill()</code> 和 <code>end_fill()</code> 必須<b>成對使用</b>。</div>
+
+<h3>經典例題：畫正方形</h3>
+<pre><code>import turtle
+turtle.pensize(3)
+turtle.pencolor("blue")
+for i in range(4):        # 重複 4 次
+    turtle.forward(100)    # 前進 100
+    turtle.right(90)       # 右轉 90°
+turtle.hideturtle()
+turtle.done()</code></pre>
+
+<h3>坐標系</h3>
+<div class="step-viz">               (0, 200)
+                 ↑ y軸
+                 |
+ (-200,0) ←──────(0,0)──────→ (200,0)
+                 |
+                 ↓
+               (0, -200)
+
+原點 (0,0) 在畫布正中央！</div>
+
+<div class="check-quiz" id="cq14">
+  <h4>🧪 即時測驗</h4>
+  <p>要在屏幕坐標 (100, 100) 畫一個半徑為 30 的紅色圓點，正確代碼是？</p>
+  <div class="cq-options">
+    <div class="cq-opt" onclick="pickCQ('cq14',0)">A. turtle.dot(30, "red")</div>
+    <div class="cq-opt" onclick="pickCQ('cq14',1)">B. turtle.circle(30)</div>
+    <div class="cq-opt" onclick="pickCQ('cq14',2)">C. turtle.goto(100,100); turtle.dot(60, "red")</div>
+    <div class="cq-opt" onclick="pickCQ('cq14',3)">D. turtle.goto(100,100); turtle.circle(30, "red")</div>
+  </div>
+  <button class="cq-btn" onclick="submitCQ('cq14',2,'dot() 的參數是直徑不是半徑！半徑30 → 直徑60，需先 goto(100,100) 移動到位置')">提交答案</button>
+  <div class="cq-feedback" id="cq14-fb"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!--  2.1 列表 list                          -->
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ch21">2.1 列表 list — 二級核心</h2>
+
+<h3>什麼是列表？</h3>
+<p><b>列表 (list)</b> 是一組<b>有序</b>的數據集合，用 <code>[]</code> 表示。可以存放不同類型的數據，且<b>可修改</b>（可變類型）。</p>
+<pre><code>fruits = ["蘋果", "香蕉", "橙子"]
+scores = [95, 88, 76, 92]
+mixed = ["小明", 14, True, 95.5]     # 可含不同類型
+empty = []                            # 空列表</code></pre>
+
+<h3>索引與切片（必考！）</h3>
+<p>索引從 <b>0</b> 開始，最後一個元素的索引是 <b>-1</b>。</p>
+<pre><code>nums = [10, 20, 30, 40, 50]
+# 正索引:  0   1   2   3   4
+# 負索引: -5  -4  -3  -2  -1
+
+nums[0]       # 10     第一個
+nums[2]       # 30     第三個
+nums[-1]      # 50     最後一個
+nums[-2]      # 40     倒數第二個
+nums[1:4]     # [20, 30, 40]   切片（含頭不含尾）
+nums[:3]      # [10, 20, 30]  從頭到索引3之前
+nums[2:]      # [30, 40, 50]  從索引2到末尾
+nums[::2]     # [10, 30, 50]  步長為2
+nums[::-1]    # [50, 40, 30, 20, 10]  反轉列表</code></pre>
+
+<div class="tip"><b>💡 切片口訣：</b><code>[開始:結束:步長]</code>，<b>含頭不含尾</b>！<code>[1:4]</code> 取索引 1,2,3（不含 4）。</div>
+
+<h3>列表常用操作</h3>
+<div class="tabs">
+  <div class="tab active" onclick="switchT(this,'t21a')">增</div>
+  <div class="tab" onclick="switchT(this,'t21b')">刪</div>
+  <div class="tab" onclick="switchT(this,'t21c')">改/查/排</div>
+</div>
+<div class="tab-content active" id="t21a">
+<pre><code>lst = [1, 2, 3]
+lst.append(4)        # [1, 2, 3, 4]   在末尾添加
+lst.insert(1, 99)    # [1, 99, 2, 3, 4] 在索引1處插入99
+lst.extend([5, 6])   # [1, 99, 2, 3, 4, 5, 6] 合併另一個列表</code></pre>
+</div>
+<div class="tab-content" id="t21b">
+<pre><code>lst = [10, 20, 30, 40, 50]
+lst.pop()            # 返回 50, lst = [10, 20, 30, 40]  默認刪最後一個
+lst.pop(1)           # 返回 20, lst = [10, 30, 40]      刪索引1
+lst.remove(30)       # lst = [10, 40]                 按值刪除
+del lst[0]           # lst = [40]                     刪除索引0
+lst.clear()          # lst = []                       清空列表</code></pre>
+</div>
+<div class="tab-content" id="t21c">
+<pre><code>lst = [3, 1, 4, 1, 5]
+lst[0] = 99          # [99, 1, 4, 1, 5]   修改元素
+len(lst)             # 5                  獲取長度
+lst.index(4)         # 2                  查找元素4的索引
+lst.count(1)         # 2                  統計1出現的次數
+lst.sort()           # [1, 1, 3, 4, 5, 99]  排序（默認升序）
+lst.sort(reverse=True) # [99, 5, 4, 3, 1, 1]  降序排列
+sorted(lst)          # 返回新排序列表，原列表不變</code></pre>
+</div>
+
+<h3>遍歷列表</h3>
+<pre><code>fruits = ["蘋果", "香蕉", "橙子"]
+# 方式1：遍曆元素
+for f in fruits:
+    print(f)
+# 方式2：遍歷索引
+for i in range(len(fruits)):
+    print(f"第{i+1}個: {fruits[i]}")</code></pre>
+
+<div class="check-quiz" id="cq21">
+  <h4>🧪 即時測驗</h4>
+  <p><code>ls = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</code>，要得到 <code>[2, 4, 6, 8, 10]</code>，應使用？</p>
+  <div class="cq-options">
+    <div class="cq-opt" onclick="pickCQ('cq21',0)">A. ls[1:10:2]</div>
+    <div class="cq-opt" onclick="pickCQ('cq21',1)">B. ls[0::2]</div>
+    <div class="cq-opt" onclick="pickCQ('cq21',2)">C. ls[1::2]</div>
+    <div class="cq-opt" onclick="pickCQ('cq21',3)">D. ls[2::2]</div>
+  </div>
+  <button class="cq-btn" onclick="submitCQ('cq21',0,'從索引1開始(第2個元素=2)，步長2：ls[1:10:2] = [2,4,6,8,10]。ls[1::2] 也正確但更簡潔')">提交答案</button>
+  <div class="cq-feedback" id="cq21-fb"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!--  2.2 元組 tuple 與字典 dict              -->
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ch22">2.2 元組 tuple 與字典 dict</h2>
+
+<h3>元組 (tuple) — 不可變的列表</h3>
+<p>元組和列表很像，但<b>創建後不能修改</b>（不可變類型）。用 <code>()</code> 表示。</p>
+<pre><code>t = (1, 2, 3, 4, 5)
+t[0]           # 1        可以訪問
+t[1:3]         # (2, 3)   可以切片
+t * 2          # (1, 2, 3, 4, 5, 1, 2, 3, 4, 5)  可以重複
+
+# ❌ 元組不能做的操作：
+t[0] = 10      # 報錯！元組不可修改
+t.append(6)    # 報錯！沒有 append 方法
+t.remove(1)    # 報錯！沒有 remove 方法
+t.sort()       # 報錯！沒有 sort 方法</code></pre>
+
+<div class="warn"><b>⚠️ 必考陷阱：</b>只有一個元素的元組必須加逗號 —— <code>t = (5,)</code> 才是元組！<code>t = (5)</code> 只是整數 5！</div>
+
+<h3>字典 (dict) — 鍵值對</h3>
+<p>字典用 <code>{}</code> 表示，每個元素是 <b>鍵 (key) : 值 (value)</b> 的配對。鍵必須是<b>不可變類型</b>（字符串、數字、元組），<b>列表不能做鍵！</b></p>
+<pre><code>student = {"name": "小明", "age": 12, "score": 95}
+student["name"]          # "小明"       用鍵訪問值
+student["grade"] = "六"  # 新增鍵值對
+student["age"] = 13      # 修改現有鍵的值
+len(student)             # 3           鍵值對數量
+
+# 遍歷字典
+for key in student:            # 默認遍歷鍵
+    print(key, student[key])
+for value in student.values(): # 遍歷值
+    print(value)
+for k, v in student.items():   # 同時遍歷鍵和值
+    print(f"{k}: {v}")</code></pre>
+
+<table>
+  <tr><th>操作</th><th>代碼</th><th>說明</th></tr>
+  <tr><td>訪問</td><td><code>d["key"]</code></td><td>鍵不存在會報錯</td></tr>
+  <tr><td>安全訪問</td><td><code>d.get("key", 默認值)</code></td><td>鍵不存在返回默認值</td></tr>
+  <tr><td>所有鍵</td><td><code>d.keys()</code></td><td>返回所有鍵</td></tr>
+  <tr><td>所有值</td><td><code>d.values()</code></td><td>返回所有值</td></tr>
+  <tr><td>鍵值對</td><td><code>d.items()</code></td><td>返回 (鍵, 值) 對</td></tr>
+  <tr><td>刪除</td><td><code>del d["key"]</code> 或 <code>d.pop("key")</code></td><td>刪除鍵值對</td></tr>
+</table>
+
+<div class="check-quiz" id="cq22">
+  <h4>🧪 即時測驗</h4>
+  <p>以下哪個創建元組的方式是<b>正確</b>的？</p>
+  <div class="cq-options">
+    <div class="cq-opt" onclick="pickCQ('cq22',0)">A. t = (10)</div>
+    <div class="cq-opt" onclick="pickCQ('cq22',1)">B. t = (10,)</div>
+    <div class="cq-opt" onclick="pickCQ('cq22',2)">C. t = [10]</div>
+    <div class="cq-opt" onclick="pickCQ('cq22',3)">D. t = {10}</div>
+  </div>
+  <button class="cq-btn" onclick="submitCQ('cq22',1,'(10) 只是數字 10；(10,) 才是只有一個元素的元組；[10] 是列表；{10} 是集合')">提交答案</button>
+  <div class="cq-feedback" id="cq22-fb"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!--  2.3 字符串操作                          -->
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ch23">2.3 字符串操作</h2>
+
+<h3>字符串基礎</h3>
+<pre><code>s = "Hello Python"
+len(s)             # 12        長度（含空格）
+s[0]               # 'H'       索引（從0開始）
+s[-1]              # 'n'       最後一個字符
+s[0:5]             # 'Hello'   切片
+s[::-1]            # 'nohtyP olleH'  反轉字符串</code></pre>
+
+<h3>字符串常用方法（必考！）</h3>
+<table>
+  <tr><th>方法</th><th>功能</th><th>示例</th><th>結果</th></tr>
+  <tr><td><code>find(sub)</code></td><td>查找子串，返回索引（-1=未找到）</td><td><code>"abc".find("b")</code></td><td><code>1</code></td></tr>
+  <tr><td><code>replace(old, new)</code></td><td>替換子串</td><td><code>"aba".replace("a","x")</code></td><td><code>"xbx"</code></td></tr>
+  <tr><td><code>split(sep)</code></td><td>按分隔符拆分，返回列表</td><td><code>"a,b,c".split(",")</code></td><td><code>['a','b','c']</code></td></tr>
+  <tr><td><code>join(iter)</code></td><td>用分隔符連接列表</td><td><code>",".join(["a","b"])</code></td><td><code>"a,b"</code></td></tr>
+  <tr><td><code>upper()</code></td><td>轉大寫</td><td><code>"abc".upper()</code></td><td><code>"ABC"</code></td></tr>
+  <tr><td><code>lower()</code></td><td>轉小寫</td><td><code>"ABC".lower()</code></td><td><code>"abc"</code></td></tr>
+  <tr><td><code>strip()</code></td><td>去掉兩端空格</td><td><code>" hi ".strip()</code></td><td><code>"hi"</code></td></tr>
+  <tr><td><code>isdigit()</code></td><td>是否全為數字</td><td><code>"123".isdigit()</code></td><td><code>True</code></td></tr>
+  <tr><td><code>count(sub)</code></td><td>計算子串出現次數</td><td><code>"abca".count("a")</code></td><td><code>2</code></td></tr>
+</table>
+
+<h3>字符串格式化</h3>
+<pre><code>name = "小明"; score = 95
+# f-string（推薦，最簡潔）
+print(f"{name} 考了 {score} 分")
+# format() 方法
+print("{} 考了 {} 分".format(name, score))
+print("{0} 考了 {1} 分".format(name, score))</code></pre>
+
+<div class="check-quiz" id="cq23">
+  <h4>🧪 即時測驗</h4>
+  <p><code>"Python,Java,Go".split(",")</code> 的結果是？</p>
+  <div class="cq-options">
+    <div class="cq-opt" onclick="pickCQ('cq23',0)">A. "Python Java Go"</div>
+    <div class="cq-opt" onclick="pickCQ('cq23',1)">B. ['Python', 'Java', 'Go']</div>
+    <div class="cq-opt" onclick="pickCQ('cq23',2)">C. ('Python', 'Java', 'Go')</div>
+    <div class="cq-opt" onclick="pickCQ('cq23',3)">D. 報錯</div>
+  </div>
+  <button class="cq-btn" onclick="submitCQ('cq23',1,'split(",") 以逗號為分隔符，返回一個列表 [\'Python\', \'Java\', \'Go\']')">提交答案</button>
+  <div class="cq-feedback" id="cq23-fb"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!--  2.4 流程控制                            -->
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ch24">2.4 流程控制</h2>
+
+<h3>if 選擇結構</h3>
+<pre><code># 單分支
+if score >= 60:
+    print("及格")
+
+# 雙分支
+if score >= 60:
+    print("及格")
+else:
+    print("不及格")
+
+# 多分支 ⭐考點
+if score >= 90:
+    print("優秀")
+elif score >= 75:
+    print("良好")
+elif score >= 60:
+    print("及格")
+else:
+    print("不及格")</code></pre>
+
+<div class="warn"><b>⚠️ 注意：</b>Python 中是 <code>elif</code>（不是 else if！），且每個條件後面都要加冒號 <code>:</code>。</div>
+
+<h3>range() 詳解</h3>
+<pre><code>range(stop)              # 從 0 到 stop-1
+range(start, stop)       # 從 start 到 stop-1
+range(start, stop, step) # 從 start 到 stop-1，步長 step
+
+list(range(5))           # [0, 1, 2, 3, 4]
+list(range(1, 6))        # [1, 2, 3, 4, 5]
+list(range(1, 10, 2))    # [1, 3, 5, 7, 9]
+list(range(10, 0, -1))   # [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]</code></pre>
+
+<h3>for 循環</h3>
+<pre><code># 基本 for 循環
+for i in range(5):
+    print(i)           # 輸出 0,1,2,3,4
+
+# 遍歷列表
+fruits = ["蘋果", "香蕉", "橙子"]
+for fruit in fruits:
+    print(fruit)
+
+# 累加範例
+total = 0
+for i in range(1, 11):  # 1 到 10
+    total += i
+print(total)            # 55（1+2+...+10）</code></pre>
+
+<h3>while 循環</h3>
+<pre><code># while 循環 — 條件為 True 時一直執行
+n = 1
+while n <= 5:
+    print(n)            # 輸出 1,2,3,4,5
+    n += 1
+
+# 經典例：猜數字
+import random
+answer = random.randint(1, 100)
+while True:
+    guess = int(input("猜一個數字(1~100): "))
+    if guess == answer:
+        print("猜對了！")
+        break
+    elif guess > answer:
+        print("太大了")
+    else:
+        print("太小了")</code></pre>
+
+<h3>break 與 continue</h3>
+<table>
+  <tr><th>關鍵字</th><th>作用</th></tr>
+  <tr><td><code>break</code></td><td><b>結束整個循環</b>，立即跳出</td></tr>
+  <tr><td><code>continue</code></td><td><b>跳過本次循環</b>，直接開始下一輪</td></tr>
+</table>
+<pre><code># break：遇到 5 就停止
+for i in range(1, 11):
+    if i == 5: break
+    print(i)              # 輸出 1,2,3,4
+
+# continue：跳過偶數
+for i in range(1, 7):
+    if i % 2 == 0: continue
+    print(i)              # 輸出 1,3,5</code></pre>
+
+<h3>嵌套循環</h3>
+<pre><code># 九九乘法表
+for i in range(1, 10):
+    for j in range(1, i+1):
+        print(f"{j}×{i}={i*j}", end="\t")
+    print()               # 換行</code></pre>
+
+<div class="check-quiz" id="cq24">
+  <h4>🧪 即時測驗</h4>
+  <p>以下代碼輸出什麼？</p>
+  <pre><code>total = 0
+for i in range(1, 6):
+    if i % 2 == 0:
+        continue
+    total += i
+print(total)</code></pre>
+  <div class="cq-options">
+    <div class="cq-opt" onclick="pickCQ('cq24',0)">A. 15</div>
+    <div class="cq-opt" onclick="pickCQ('cq24',1)">B. 9</div>
+    <div class="cq-opt" onclick="pickCQ('cq24',2)">C. 6</div>
+    <div class="cq-opt" onclick="pickCQ('cq24',3)">D. 10</div>
+  </div>
+  <button class="cq-btn" onclick="submitCQ('cq24',1,'i=1,2,3,4,5，偶數(2,4)被continue跳過，只累加奇數 1+3+5 = 9')">提交答案</button>
+  <div class="cq-feedback" id="cq24-fb"></div>
+</div>
+
+<div style="height:200px"></div>
+</div><!-- end teach-view -->
+
+    <!-- ═══════════ QUIZ VIEW ═══════════ -->
+    <div class="quiz-view" id="quizView"></div>
+
+  </div><!-- end main-area -->
+</div><!-- end app-body -->
+
+<script>
+// ═══════════ GLOBAL STATE ═══════════
+const visited = new Set(JSON.parse(localStorage.getItem('py12_visited')||'[]'));
+let currentView = 'teach';
+let quizMode = 'all', activeQuestions=[], qIdx=0, qAnswers={}, qSubmitted={}, qWrongSet=new Set();
+
+// ═══════════ VIEW SWITCHING ═══════════
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.navtab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.navtab').forEach(b => { if(b.textContent.includes(view==='teach'?'教學':'模擬')) b.classList.add('active'); });
+  const teachEl = document.getElementById('teachView');
+  const quizEl = document.getElementById('quizView');
+  const sidebar = document.getElementById('sidebar');
+  if (view === 'teach') {
+    teachEl.classList.add('show');
+    quizEl.classList.remove('show');
+    sidebar.style.display = '';
+    initQuiz = false;
+  } else {
+    teachEl.classList.remove('show');
+    quizEl.classList.add('show');
+    sidebar.style.display = 'none';
+    if (!window._quizInited) { resetQuiz(); window._quizInited = true; }
+  }
+  updateTopProgress();
+}
+
+// ═══════════ TEACHING: TABS ═══════════
+function switchT(el, contentId) {
+  el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const parent = el.parentElement.parentElement;
+  parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(contentId).classList.add('active');
+}
+
+// ═══════════ TEACHING: CHECK QUIZ ═══════════
+function pickCQ(quizId, idx) {
+  if (document.getElementById(quizId).querySelector('.cq-btn').disabled) return;
+  document.querySelectorAll(`#${quizId} .cq-opt`).forEach(o => o.classList.remove('chosen'));
+  document.querySelectorAll(`#${quizId} .cq-opt`)[idx].classList.add('chosen');
+  document.getElementById(quizId).dataset.chosen = idx;
+}
+function submitCQ(quizId, correct, explain) {
+  const quiz = document.getElementById(quizId);
+  const chosen = parseInt(quiz.dataset.chosen||'-1');
+  if (chosen < 0) return;
+  const opts = quiz.querySelectorAll('.cq-opt');
+  opts.forEach((o,i) => {
+    o.style.pointerEvents = 'none';
+    if(i===correct) o.classList.add('right');
+    else if(i===chosen) o.classList.add('wrong');
+  });
+  const fb = document.getElementById(quizId+'-fb');
+  if(chosen===correct) { fb.className = 'cq-feedback show'; fb.style.cssText = 'background:#dafbe1;color:#1a7f37;'; fb.innerHTML = '✅ <b>正確！</b> '+explain; }
+  else { fb.className = 'cq-feedback show'; fb.style.cssText = 'background:#ffebe9;color:#cf222e;'; fb.innerHTML = '❌ <b>錯誤！</b> '+explain; }
+  quiz.querySelector('.cq-btn').disabled = true;
+  const chId = quizId.replace('cq','ch');
+  visited.add(chId);
+  localStorage.setItem('py12_visited', JSON.stringify([...visited]));
+  updateSidebar();
+  updateTopProgress();
+}
+
+// ═══════════ SIDEBAR ═══════════
+function markVisited(chId) {
+  visited.add(chId);
+  localStorage.setItem('py12_visited', JSON.stringify([...visited]));
+  updateSidebar();
+  updateTopProgress();
+}
+function updateSidebar() {
+  document.querySelectorAll('.sidebar a').forEach(a => {
+    const id = a.getAttribute('href')?.replace('#','');
+    if (visited.has(id)) { a.classList.add('done'); if(!a.querySelector('span')) a.innerHTML += ' ✓'; }
+    else a.classList.remove('done');
+  });
+}
+function updateTopProgress() {
+  const done = [...visited].filter(x => /^ch(1[1-4]|2[1-4])$/.test(x));
+  document.getElementById('topProgress').textContent = `已學 ${Math.min(done.length,8)}/8 章`;
+}
+updateSidebar(); updateTopProgress();
+
+// Scroll highlight
+const obs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    const link = document.querySelector(`.sidebar a[href="#${e.target.id}"]`);
+    if(e.isIntersecting && link) {
+      document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+}, {threshold:0.3});
+document.querySelectorAll('h2[id]').forEach(h2 => obs.observe(h2));
+
+// ═══════════ QUIZ: QUESTION BANK ═══════════
+const questions = [
+  // ── Level 1: 編程環境/輸入輸出 ──
+  {id:1,type:'single',topic:'輸入輸出',level:'一級',q:'<code>input()</code> 函數的返回值類型是？',opts:['整數 (int)','字符串 (str)','浮點數 (float)','布爾值 (bool)'],ans:1,x:'input() 的返回值永遠是字符串 (str)，即使輸入的是數字'},
+  {id:2,type:'single',topic:'輸入輸出',level:'一級',q:'以下哪個是正確的 Python 輸出語句？',opts:['print "Hello"','print("Hello")','Print("Hello")','echo "Hello"'],ans:1,x:'Python 3 中 print 是函數，必須加括號。print "Hello" 是 Python 2 語法'},
+  {id:3,type:'single',topic:'輸入輸出',level:'一級',q:'<code>print("6+2=", 6+2)</code> 輸出什麼？',opts:['6+2= 6+2','6+2= 8','6+2=8','報錯'],ans:1,x:'print 先輸出字符串 "6+2="，再輸出計算結果 8（中間自帶空格）'},
+  {id:4,type:'single',topic:'變量',level:'一級',q:'以下哪個變量名<b>不合法</b>？',opts:['my_score','_score2','2score','Score'],ans:2,x:'變量名不能以數字開頭。2score 以數字開頭，不合法'},
+  {id:5,type:'judge',topic:'變量',level:'一級',q:'<code>if</code> 和 <code>else</code> 是 Python 保留字，不能作為變量名。',opts:['正確','錯誤'],ans:0,x:'if、else、for、while 等關鍵字被 Python 保留，不能用來命名變量'},
+
+  // ── Level 1: 數據類型/運算符 ──
+  {id:6,type:'single',topic:'運算符',level:'一級',q:'<code>10 - 3 * 2</code> 的計算結果是？',opts:['14','4','17','-4'],ans:1,x:'運算符優先級：乘法 * 優先於減法 -，所以 3*2=6，10-6=4'},
+  {id:7,type:'single',topic:'運算符',level:'一級',q:'<code>7 // 2</code> 的結果是？',opts:['3.5','3','4','1'],ans:1,x:'// 是整除（取整數部分），7//2=3（不四捨五入）'},
+  {id:8,type:'single',topic:'運算符',level:'一級',q:'<code>7 % 2</code> 的結果是？',opts:['3.5','3','1','0'],ans:2,x:'% 是取餘數，7÷2=3...餘1，所以 7%2=1。常考 n%2==0 判斷偶數'},
+  {id:9,type:'single',topic:'運算符',level:'一級',q:'<code>2 ** 4</code> 的結果是？',opts:['8','6','16','4'],ans:2,x:'** 是冪運算（次方），2**4=2×2×2×2=16'},
+  {id:10,type:'judge',topic:'運算符',level:'一級',q:'<code>=</code> 和 <code>==</code> 作用相同，都是比較是否相等。',opts:['正確','錯誤'],ans:1,x:'= 是賦值（把右值給左邊），== 是比較（判斷相等）。完全不同，常考！'},
+  {id:11,type:'single',topic:'數據類型',level:'一級',q:'<code>print(5 > 3 and 2 < 1)</code> 的輸出是？',opts:['True','False','5','報錯'],ans:1,x:'5>3 是 True，2<1 是 False，True and False = False'},
+  {id:12,type:'single',topic:'數據類型',level:'一級',q:'<code>type(3.14)</code> 的結果是？',opts:['int','float','str','bool'],ans:1,x:'3.14 是帶小數點的數字，類型為 float（浮點數）'},
+
+  // ── Level 1: Turtle 繪圖 ──
+  {id:13,type:'single',topic:'Turtle繪圖',level:'一級',q:'要導入 turtle 模塊，正確的方法是？',opts:['import turtle','include turtle','using turtle','from python import turtle'],ans:0,x:'導入模塊使用 import 關鍵字：import turtle'},
+  {id:14,type:'single',topic:'Turtle繪圖',level:'一級',q:'<code>turtle.circle(50)</code> 中，50 表示？',opts:['直徑為50','半徑為50','周長為50','面積為50'],ans:1,x:'circle() 的第一個參數是<b>半徑</b>。畫直徑100的圓要用 circle(50)'},
+  {id:15,type:'single',topic:'Turtle繪圖',level:'一級',q:'<code>turtle.dot(10, "red")</code> 中，10 表示？',opts:['半徑為10','直徑為10','數量為10','速度為10'],ans:1,x:'dot() 的第一個參數是<b>直徑</b>（和 circle() 不同！circle() 看半徑）'},
+  {id:16,type:'judge',topic:'Turtle繪圖',level:'一級',q:'<code>turtle.hideturtle()</code> 可以把海龜移回原點(0,0)。',opts:['正確','錯誤'],ans:1,x:'hideturtle() 只是隱藏箭頭，不會改變位置。home() 才會回到原點(0,0)'},
+  {id:17,type:'single',topic:'Turtle繪圖',level:'一級',q:'<code>turtle.right(90)</code> 的效果是？',opts:['向右移動90像素','向右轉90度','畫一個半徑90的圓','畫一條長度90的線'],ans:1,x:'right()/left() 是旋轉命令，參數是<b>角度</b>。移動（像素）用 forward/backward'},
+  {id:18,type:'judge',topic:'Turtle繪圖',level:'一級',q:'<code>begin_fill()</code> 和 <code>end_fill()</code> 必須成對使用才能正確填充。',opts:['正確','錯誤'],ans:0,x:'begin_fill() 開始記錄填充區域，end_fill() 結束並填充。必須成對使用'},
+  {id:19,type:'single',topic:'Turtle繪圖',level:'一級',q:'<code>turtle.speed(0)</code> 的含義是？',opts:['畫筆靜止不動','畫筆速度最快（無動畫）','畫筆速度最慢','速度為0即報錯'],ans:1,x:'speed(0) 表示最快速度，沒有動畫過程，直接顯示結果。speed(1) 是最慢'},
+  {id:20,type:'code',topic:'Turtle繪圖',level:'一級',q:'以下代碼畫出什麼形狀？<pre>import turtle\nfor i in range(4):\n    turtle.forward(100)\n    turtle.right(90)</pre>',opts:['三角形','正方形','圓形','長方形'],ans:1,x:'重複4次：前進100、右轉90°，畫出邊長100的正方形'},
+
+  // ── Level 2: 列表 ──
+  {id:21,type:'single',topic:'列表',level:'二級',q:'<code>lst = [10, 20, 30, 40, 50]</code>，<code>lst[-1]</code> 的值是？',opts:['10','20','40','50'],ans:3,x:'負索引從後面開始數，-1 表示最後一個元素 = 50'},
+  {id:22,type:'single',topic:'列表',level:'二級',q:'<code>lst = [1,2,3,4,5,6,7,8]</code>，<code>lst[1:4]</code> 的結果是？',opts:['[1,2,3]','[2,3,4]','[2,3,4,5]','[1,2,3,4]'],ans:1,x:'切片 [1:4] 從索引1開始，到索引4之前結束（不含索引4），即第2~4個元素 [2,3,4]'},
+  {id:23,type:'single',topic:'列表',level:'二級',q:'<code>lst = [1,2,3]</code>，執行 <code>lst.append(4)</code> 後 lst 變為？',opts:['[4,1,2,3]','[1,2,3,4]','[1,2,3]','[1,2,3,[4]]'],ans:1,x:'append() 在列表<b>末尾</b>添加元素，結果為 [1,2,3,4]'},
+  {id:24,type:'single',topic:'列表',level:'二級',q:'<code>lst = ["a","b","c"]</code>，要在 "b" 之前插入 "x"，應使用？',opts:['lst.append("x")','lst.insert(1, "x")','lst.insert(2, "x")','lst[1] = "x"'],ans:1,x:'"b" 在索引1，在它之前插入即 insert(1, "x")。insert(2,"x") 會插到 c 之前'},
+  {id:25,type:'single',topic:'列表',level:'二級',q:'<code>lst = [5,2,8,1,9]</code>，執行 <code>lst.sort()</code> 後 lst 變為？',opts:['[5,2,8,1,9]','[9,8,5,2,1]','[1,2,5,8,9]','[9,1,8,2,5]'],ans:2,x:'sort() 默認為升序排列，結果是 [1,2,5,8,9]'},
+  {id:26,type:'judge',topic:'列表',level:'二級',q:'列表是可變類型（mutable），可以修改其中的元素。',opts:['正確','錯誤'],ans:0,x:'列表 (list) 是可變類型，可以修改、添加、刪除元素'},
+
+  // ── Level 2: 元組/字典 ──
+  {id:27,type:'single',topic:'元組字典',level:'二級',q:'以下哪個操作對<b>元組 (tuple)</b> 來說會報錯？',opts:['t[0] 訪問元素','t[1:3] 切片','t * 2 重複元組','t.append(4) 添加元素'],ans:3,x:'元組是不可變類型，沒有 append() 方法，不能修改內容'},
+  {id:28,type:'single',topic:'元組字典',level:'二級',q:'哪個是正確的單元素元組創建方式？',opts:['t = (5)','t = (5,)','t = [5]','t = {5}'],ans:1,x:'(5) 只是數字 5；(5,) 才是只有一個元素的元組。注意那個逗號！'},
+  {id:29,type:'single',topic:'元組字典',level:'二級',q:'<code>d = {"a":1, "b":2}</code>，<code>d["a"]</code> 返回？',opts:['"a"','a','1','{"a":1}'],ans:2,x:'字典通過鍵（key）訪問值（value）。d["a"] 獲取鍵 "a" 對應的值 1'},
+  {id:30,type:'single',topic:'元組字典',level:'二級',q:'以下哪個<b>不能</b>作為字典的鍵（key）？',opts:['字符串 "name"','整數 100','元組 (1,2)','列表 [1,2]'],ans:3,x:'字典的鍵必須是不可變類型。列表是可變類型，不能作為鍵'},
+  {id:31,type:'single',topic:'元組字典',level:'二級',q:'<code>for x in dic:</code> 默認遍歷的是？',opts:['值 (values)','鍵 (keys)','鍵值對 (items)','索引'],ans:1,x:'for...in 字典默認遍歷的是<b>鍵 (keys)</b>，不是值'},
+
+  // ── Level 2: 字符串 ──
+  {id:32,type:'single',topic:'字符串',level:'二級',q:'<code>"apple,banana,grape".split(",")</code> 的結果是？',opts:['"apple banana grape"','["apple", "banana", "grape"]','("apple", "banana", "grape")','報錯'],ans:1,x:'split(",") 以逗號分隔，返回一個列表'},
+  {id:33,type:'single',topic:'字符串',level:'二級',q:'<code>"Hello"[::-1]</code> 的結果是？',opts:['"Hello"','"o"','"olleH"','報錯'],ans:2,x:'[::-1] 是反轉操作，將字符串倒序輸出，得到 "olleH"'},
+  {id:34,type:'single',topic:'字符串',level:'二級',q:'<code>"abc123".isdigit()</code> 返回什麼？',opts:['True','False','"abc123"','報錯'],ans:1,x:'isdigit() 檢查是否<b>全部</b>為數字。"abc123" 含有字母，返回 False'},
+
+  // ── Level 2: 流程控制 ──
+  {id:35,type:'single',topic:'流程控制',level:'二級',q:'<code>range(5)</code> 生成的數字序列是？',opts:['1, 2, 3, 4, 5','0, 1, 2, 3, 4','0, 1, 2, 3, 4, 5','1, 2, 3, 4'],ans:1,x:'range(5) 從 0 開始，到 5 之前結束：0,1,2,3,4（共5個數）'},
+  {id:36,type:'single',topic:'流程控制',level:'二級',q:'<code>list(range(1, 10, 2))</code> 的結果是？',opts:['[0,2,4,6,8]','[1,3,5,7,9]','[1,2,3,4,5,6,7,8,9,10]','[2,4,6,8,10]'],ans:1,x:'range(1,10,2)：從1開始，每次加2，到10之前結束 → [1,3,5,7,9]'},
+  {id:37,type:'single',topic:'流程控制',level:'二級',q:'<code>break</code> 在循環中的作用是？',opts:['跳過本次循環','結束整個循環','暫停一秒','重新開始循環'],ans:1,x:'break 立即<b>結束整個循環</b>。continue 才是跳過本次循環'},
+  {id:38,type:'code',topic:'流程控制',level:'二級',q:'以下代碼輸出什麼？<pre>total = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        continue\n    total += i\nprint(total)</pre>',opts:['15','9','6','10'],ans:1,x:'偶數(2,4)被 continue 跳過，只累加奇數 1+3+5=9'},
+  {id:39,type:'code',topic:'流程控制',level:'二級',q:'以下代碼輸出什麼？<pre>for i in range(10, 0, -2):\n    break\nprint(i)</pre>',opts:['0','2','10','報錯'],ans:2,x:'i=10 時遇到 break，循環立即結束，此時 i=10，輸出 10'},
+  {id:40,type:'multi',topic:'綜合',level:'二級',q:'以下哪些是 Python 內置函數？（多選）',opts:['len()','sum()','sqrt()','abs()','random()'],ans:[0,1,3],x:'len/sum/abs 是內置函數；sqrt() 在 math 模塊中；random() 需 import random'},
+  {id:41,type:'multi',topic:'綜合',level:'二級',q:'以下哪些關於 <b>列表 vs 元組</b> 的說法正確？（多選）',opts:['列表可修改，元組不可修改','列表用 []，元組用 ()','元組有 append() 方法','列表的 len() 和元組的 len() 用法相同','元組中可包含列表'],ans:[0,1,3,4],x:'元組沒有 append()！其餘均正確。元組可以包含可變對象如列表'},
+  {id:42,type:'judge',topic:'綜合',level:'二級',q:'<code>print("5" + "3")</code> 輸出 8。',opts:['正確','錯誤'],ans:1,x:'"5" 和 "3" 是字符串，"+" 連接它們得 "53"，不是數字加法'},
+  {id:43,type:'judge',topic:'綜合',level:'二級',q:'字典的鍵（key）必須是唯一的，不能重複。',opts:['正確','錯誤'],ans:0,x:'字典中同一個鍵只能出現一次，後賦的值會覆蓋前面的值'},
+  {id:44,type:'code',topic:'綜合',level:'二級',q:'以下代碼輸出什麼？<pre>a = 10\nb = a\na = 20\nprint(b)</pre>',opts:['10','20','30','報錯'],ans:0,x:'b = a 時 b 獲得 a 當時的值 10。之後 a 改為 20 不影響 b（整數是不可變對象）'},
+  {id:45,type:'multi',topic:'綜合',level:'二級',q:'關於變量名命名，以下哪些是合法的？（多選）',opts:['myVar','_count','2nd_place','user_name','class'],ans:[0,1,3],x:'2nd 以數字開頭不合法；class 是保留字不合法；myVar/_count/user_name 均合法'},
+];
+
+// ═══════════ QUIZ ENGINE ═══════════
+function resetQuiz() {
+  qIdx = 0; qAnswers = {}; qSubmitted = {};
+  if(quizMode==='all') activeQuestions = [...questions];
+  else if(quizMode==='random') { activeQuestions = []; const pool=[...questions]; for(let i=0;i<Math.min(15,pool.length);i++){const j=Math.floor(Math.random()*pool.length);activeQuestions.push(pool.splice(j,1)[0]);} }
+  else if(quizMode==='wrong') { const wids=[...qWrongSet]; activeQuestions=questions.filter(q=>wids.includes(q.id)); if(!activeQuestions.length) activeQuestions=[...questions]; }
+  else if(quizMode==='level1') activeQuestions = questions.filter(q=>q.level==='一級');
+  else if(quizMode==='level2') activeQuestions = questions.filter(q=>q.level==='二級');
+  renderQuiz();
+}
+
+function setQuizMode(mode) {
+  quizMode = mode;
+  document.querySelectorAll('.quiz-mode-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  resetQuiz();
+}
+
+function renderQuiz() {
+  const area = document.getElementById('quizView');
+  area.innerHTML = '';
+
+  if(!activeQuestions.length) {
+    area.innerHTML = '<div class="result-screen"><h2>🎉 沒有題目</h2><button class="q-btn q-btn-primary" style="margin-top:16px" onclick="quizMode=\'all\';resetQuiz()">做全部題目</button></div>';
+    return;
+  }
+  if(qIdx >= activeQuestions.length) { renderQuizResult(area); return; }
+
+  const q = activeQuestions[qIdx];
+  const typeLabels = {single:'單選',multi:'多選',judge:'判斷',code:'閱讀'};
+  const labels = q.type==='judge'?['✅ 正確','❌ 錯誤']:['A','B','C','D','E'];
+  const isLocked = qSubmitted[q.id];
+  const selected = qAnswers[q.id];
+
+  let stats = {correct:0,wrong:0,total:activeQuestions.length,answered:0};
+  activeQuestions.forEach(qq => { if(qSubmitted[qq.id]) { stats.answered++; if(chk(qq, qAnswers[qq.id])) stats.correct++; else stats.wrong++; } });
+
+  area.innerHTML = `
+    <div class="quiz-header">
+      <h2>🎯 模擬考試</h2>
+      <div class="quiz-mode-tabs">
+        <button class="quiz-mode-tab ${quizMode==='all'?'active':''}" onclick="setQuizMode('all')">📋 全部${questions.length}題</button>
+        <button class="quiz-mode-tab ${quizMode==='level1'?'active':''}" onclick="setQuizMode('level1')">📗 一級專練</button>
+        <button class="quiz-mode-tab ${quizMode==='level2'?'active':''}" onclick="setQuizMode('level2')">📘 二級專練</button>
+        <button class="quiz-mode-tab ${quizMode==='random'?'active':''}" onclick="setQuizMode('random')">🎲 隨機15題</button>
+        <button class="quiz-mode-tab ${quizMode==='wrong'?'active':''}" onclick="setQuizMode('wrong')">🔄 錯題複習</button>
+      </div>
+      <div class="quiz-stats">
+        <div class="quiz-stat correct"><div class="num">${stats.correct}</div><div class="label">✅ 正確</div></div>
+        <div class="quiz-stat wrong"><div class="num">${stats.wrong}</div><div class="label">❌ 錯誤</div></div>
+        <div class="quiz-stat pending"><div class="num">${stats.answered}/${stats.total}</div><div class="label">📝 進度</div></div>
+        <div class="quiz-stat"><div class="num">${stats.answered?Math.round(stats.correct/stats.answered*100)+'分':'-'}</div><div class="label">🏆 得分</div></div>
+      </div>
+      <div class="quiz-progress"><div class="quiz-progress-fill" style="width:${stats.total?(stats.answered/stats.total*100):0}%"></div></div>
+    </div>
+    <div class="quiz-card">
+      <div class="q-meta">
+        <span>第 ${qIdx+1}/${activeQuestions.length} 題 · ${q.topic} · ${q.level}</span>
+        <span class="q-badge ${q.type}">${typeLabels[q.type]}題</span>
+      </div>
+      <div class="q-title">${q.q}</div>
+      <div class="q-options">
+        ${q.opts.map((o,i)=>`
+          <div class="q-opt ${isLocked?(chkOpt(q,i)?'correct-a':((!Array.isArray(selected)&&selected===i)||(Array.isArray(selected)&&selected.includes(i)))?'wrong-a':''):(Array.isArray(selected)?(selected.includes(i)?'chosen':''):selected===i?'chosen':'')} ${isLocked?'locked':''}"
+               onclick="pickQ(${qIdx},${i},'${q.type}')">
+            <div class="q-opt-letter">${labels[i]}</div>
+            <div>${o}</div>
+          </div>
+        `).join('')}
+      </div>
+      ${isLocked ? `<div class="q-explanation show ${chk(q,selected)?'good':'bad'}"><h4>${chk(q,selected)?'✅ 回答正確！':'❌ 回答錯誤'}</h4><p>${q.x}</p></div>` : ''}
+      <div class="q-btn-row">
+        <button class="q-btn q-btn-ghost" onclick="qIdx=Math.max(0,qIdx-1);renderQuiz()" ${qIdx===0?'disabled':''}>◀ 上一題</button>
+        ${!isLocked ? `<button class="q-btn q-btn-primary" onclick="submitQ(${qIdx})" ${selected===undefined?'disabled':''}>✓ 提交答案</button>` : ''}
+        <button class="q-btn q-btn-outline" onclick="${qIdx>=activeQuestions.length-1?'renderQuizResult(document.getElementById(\'quizView\'))':'qIdx++;renderQuiz()'}">${qIdx>=activeQuestions.length-1?'🏁 完成':'下一題 ▶'}</button>
+        <button class="q-btn q-btn-ghost" style="margin-left:auto" onclick="showJumpGrid()">📋 跳題</button>
+      </div>
+    </div>`;
+}
+
+function chk(q, sel) {
+  if(q.type==='multi') return Array.isArray(sel) && sel.length===q.ans.length && sel.every(s=>q.ans.includes(s));
+  return sel === q.ans;
+}
+function chkOpt(q, i) {
+  if(q.type==='multi') return q.ans.includes(i);
+  return i === q.ans;
+}
+function pickQ(idx, optIdx, type) {
+  if(qSubmitted[activeQuestions[idx].id]) return;
+  const q = activeQuestions[idx];
+  if(type==='multi') {
+    if(!Array.isArray(qAnswers[q.id])) qAnswers[q.id]=[];
+    const arr=qAnswers[q.id], pos=arr.indexOf(optIdx);
+    if(pos>=0) arr.splice(pos,1); else arr.push(optIdx);
+  } else qAnswers[q.id] = optIdx;
+  renderQuiz();
+}
+function submitQ(idx) {
+  const q = activeQuestions[idx];
+  if(qAnswers[q.id]===undefined) return;
+  qSubmitted[q.id]=true;
+  if(!chk(q, qAnswers[q.id])) qWrongSet.add(q.id);
+  renderQuiz();
+}
+function showJumpGrid() {
+  const area = document.getElementById('quizView');
+  area.innerHTML = `<div class="quiz-card"><h3>📋 跳到指定題目</h3><div class="jump-grid">${activeQuestions.map((q,i)=>{const s=qSubmitted[q.id];let bg=s?(chk(q,qAnswers[q.id])?'#dafbe1':'#ffebe9'):'#ffffff';return`<button onclick="qIdx=${i};renderQuiz()" style="width:40px;height:40px;background:${bg};border:1px solid #d0d7de;border-radius:6px;color:#24292f;cursor:pointer;font-size:0.85em">${i+1}</button>`;}).join('')}</div></div>`;
+}
+function renderQuizResult(area) {
+  let correct=0; activeQuestions.forEach(q=>{if(qSubmitted[q.id]&&chk(q,qAnswers[q.id]))correct++;});
+  const total=activeQuestions.length, score=total?Math.round(correct/total*100):0;
+  let grade,emoji,color;
+  if(score>=90){grade='優秀！一二級穩了！';emoji='🏆';color='#1a7f37';}
+  else if(score>=75){grade='良好，再加強薄弱環節';emoji='👍';color='#4caf50';}
+  else if(score>=60){grade='及格邊緣，還需要多練習';emoji='📖';color='#bf8700';}
+  else{grade='需要從頭複習基礎知識';emoji='💪';color='#cf222e';}
+
+  const topics={}; activeQuestions.forEach(q=>{if(!topics[q.topic])topics[q.topic]={total:0,correct:0};topics[q.topic].total++;if(qSubmitted[q.id]&&chk(q,qAnswers[q.id]))topics[q.topic].correct++;});
+
+  area.innerHTML = `<div class="result-screen">
+    <h2>${emoji} 測驗完成！</h2>
+    <div class="big-score" style="color:${color}">${score}<span style="font-size:0.35em">分</span></div>
+    <div class="grade">${grade}</div>
+    <p style="color:var(--muted)">${total} 題中答對 ${correct} 題</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px">
+      ${Object.entries(topics).map(([t,s])=>`<div class="quiz-stat"><div class="num" style="font-size:1em;color:${s.correct/s.total>=0.8?'var(--green)':s.correct/s.total>=0.5?'#bf8700':'var(--red)'}">${Math.round(s.correct/s.total*100)}%</div><div class="label">${t} (${s.correct}/${s.total})</div></div>`).join('')}
+    </div>
+    <div class="review-list"><h3>📝 答題回顧（點擊跳轉）</h3>
+      ${activeQuestions.map((q,i)=>`<div class="review-item" onclick="qIdx=${i};renderQuiz()"><span class="icon">${qSubmitted[q.id]?(chk(q,qAnswers[q.id])?'✅':'❌'):'⬜'}</span><span>第${i+1}題 · ${q.level} · ${q.topic} · ${q.q.replace(/<[^>]*>/g,'').substring(0,35)}...</span></div>`).join('')}
+    </div>
+    <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="q-btn q-btn-primary" onclick="resetQuiz()">🔄 重新作答</button>
+      <button class="q-btn q-btn-outline" onclick="quizMode='wrong';resetQuiz()">🔄 只做錯題</button>
+      <button class="q-btn q-btn-outline" onclick="quizMode='random';resetQuiz()">🎲 隨機15題</button>
+    </div>
+  </div>`;
+}
+
+// Init
+window._quizInited = true;
+</script>
+</body>
+</html>
